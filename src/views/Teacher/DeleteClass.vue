@@ -6,7 +6,6 @@
       <el-breadcrumb-item>{{className}}</el-breadcrumb-item>
     </el-breadcrumb>
 
-
     <div class="attendance-container">
       <div class="controls">
         <input
@@ -22,6 +21,7 @@
           已选: {{ selectedStudents.length }} / 总人数: {{ students.length }}
         </div>
       </div>
+
       <div class="student-list">
         <div
           v-for="student in filteredStudents"
@@ -39,8 +39,8 @@
       </button>
     </div>
 
-<!--    时间选择-->
-    <el-dialog title="请选择时间段" :visible.sync="time" width="30%">
+    <!-- 时间选择 -->
+    <el-dialog title="请选择时间段" :visible.sync="time" width="90%" :fullscreen="isMobile">
 
       <el-date-picker
         v-model="value2"
@@ -48,27 +48,35 @@
         type="date"
         value-format="yyyy-MM-dd"
         placeholder="选择日期"
-        :picker-options="pickerOptions">
+        :picker-options="pickerOptions"
+        class="dialog-item"
+      >
       </el-date-picker>
 
       <el-time-select
         v-model="startTime"
         :picker-options="{
-    start: '08:30',
-    step: '00:30',
-    end: '21:30'
-  }"
-        placeholder="选择上课时间">
+          start: '07:30',
+          step: '00:30',
+          end: '21:30'
+        }"
+        placeholder="选择上课时间"
+        class="dialog-item"
+      >
       </el-time-select>
+
       <el-time-select
         v-model="endTime"
         :picker-options="{
-    start: '08:30',
-    step: '00:30',
-    end: '21:30'
-  }"
-        placeholder="选择下课时间">
+          start: '07:30',
+          step: '00:30',
+          end: '21:30'
+        }"
+        placeholder="选择下课时间"
+        class="dialog-item"
+      >
       </el-time-select>
+
       <div slot="footer" class="dialog-footer">
         <el-button @click="time = false">取 消</el-button>
         <el-button type="primary" @click="updated">确 定</el-button>
@@ -118,9 +126,11 @@ export default {
         }]
       },
       value2: '',
+      isMobile: false
     }
   },
   created () {
+    this.checkDevice();
     this.request.get('/class/getClassName', {
       params: {
         classId: this.classId
@@ -145,6 +155,10 @@ export default {
     }
   },
   methods: {
+    checkDevice() {
+      this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+        window.innerWidth <= 768;
+    },
     load () {
       if (this.classId === null || this.classId === '' || this.classId === undefined) {
         this.$router.push('/teacher/delete')
@@ -323,9 +337,20 @@ export default {
   background-color: lightpink;
 }
 
-@media (max-width: 600px) {
-  .student-list {
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+/* 对话框样式 */
+.dialog-item {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.dialog-footer {
+  text-align: right;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .attendance-container {
+    padding: 20px 15px;
   }
 
   .controls {
@@ -335,6 +360,60 @@ export default {
 
   .search-input {
     width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .select-all-btn {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .summary {
+    text-align: center;
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  .student-list {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+  }
+
+  .student-card {
+    padding: 12px 8px;
+    font-size: 14px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin: 20px auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .attendance-container {
+    padding: 15px 10px;
+  }
+
+  .student-list {
+    grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+    gap: 8px;
+  }
+
+  .student-card {
+    padding: 10px 5px;
+    font-size: 13px;
+  }
+
+  .controls {
+    gap: 8px;
+  }
+}
+
+/* 大屏幕优化 */
+@media (min-width: 1200px) {
+  .student-list {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
 }
 </style>

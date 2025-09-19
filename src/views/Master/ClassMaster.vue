@@ -1,22 +1,26 @@
 <template>
-  <div>
-    <el-breadcrumb separator="/">
+  <div class="class-management-container">
+    <!-- 面包屑导航 -->
+    <el-breadcrumb separator="/" class="breadcrumb">
       <el-breadcrumb-item>首页</el-breadcrumb-item>
       <el-breadcrumb-item>班级管理</el-breadcrumb-item>
     </el-breadcrumb>
 
-    <div style="padding: 10px 0;margin-bottom: 40px" >
-      <el-button class="ml-5" type="success" style="float: right" @click="handleAdd">新增<i class="el-icon-circle-plus-outline"></i></el-button>
+    <!-- 操作栏 -->
+    <div class="action-bar">
+      <el-button class="add-button" type="success" @click="handleAdd">
+        新增<i class="el-icon-circle-plus-outline"></i>
+      </el-button>
     </div>
 
-    <!--        新增弹窗-->
-    <el-dialog title="班级信息" :visible.sync="addWindows" width="30%">
+    <!-- 新增弹窗 -->
+    <el-dialog title="班级信息" :visible.sync="addWindows" width="90%" :style="dialogStyle">
       <el-form label-width="80px" size="big">
         <el-form-item label="班级名">
           <el-input v-model="from.className" autocomplete="off"></el-input>
         </el-form-item>
         <el-form-item label="选择老师">
-          <el-select v-model="from.classTeacherid" placeholder="请选择老师" style="width: 180px;float: right">
+          <el-select v-model="from.classTeacherid" placeholder="请选择老师">
             <el-option
               v-for="item in optionsadd"
               :key="item.valueAdd"
@@ -32,10 +36,12 @@
       </div>
     </el-dialog>
 
-    <div class="classs" v-for="(item,index) in this.classfrom" :key="index" @click="tiaozhuan(item.classId)">
-      <span>{{item.className}}</span>
+    <!-- 班级卡片容器 -->
+    <div class="classes-container">
+      <div class="class-card" v-for="(item,index) in this.classfrom" :key="index" @click="tiaozhuan(item.classId)">
+        <span class="class-name">{{item.className}}</span>
+      </div>
     </div>
-
   </div>
 </template>
 
@@ -49,7 +55,8 @@ export default {
       addWindows:false,
       from: {},
       optionsadd: [],
-      valueAdd: ''
+      valueAdd: '',
+      screenWidth: document.documentElement.clientWidth
     }
   },
   created () {
@@ -58,8 +65,20 @@ export default {
     }
     this.fandteacher()
     this.load()
+    window.addEventListener('resize', this.handleResize);
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.handleResize);
+  },
+  computed: {
+    dialogStyle() {
+      return { maxWidth: this.screenWidth < 768 ? '90%' : '500px' };
+    }
   },
   methods: {
+    handleResize() {
+      this.screenWidth = document.documentElement.clientWidth;
+    },
     fandteacher () {
       this.request.get('teacher/teaForClass', {
         params: {
@@ -113,32 +132,111 @@ export default {
       localStorage.setItem('classId',classId)
       this.$router.push('/master/classstudent')
     }
-  },
-  components: {
   }
 }
 </script>
 
-<style>
-.classs{
-  width: 30%;
+<style scoped>
+.class-management-container {
+  padding: 0 16px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.breadcrumb {
+  padding: 16px 0;
+}
+
+.action-bar {
+  padding: 10px 0;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.add-button {
+  margin-left: 0 !important;
+}
+
+.classes-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.class-card {
   height: 200px;
   background-color: beige;
-  float: left;
-  margin-right: 10px;
-  margin-bottom: 15px;
   text-align: center;
-  border-radius: 20px;
-  color: #ffffff;
-  font-size: 50px;
-  font-family:"华文彩云";/*设置字体*/
-  font-weight:bolder; /*设置字体粗细*/
-  text-shadow: 0 8px 10px #cccccc;
-  line-height: 150px;
-}
-.classs:hover{
-  background-color: bisque;
+  border-radius: 12px;
+  color: #333;
+  font-size: 1.5rem;
+  font-family: "华文彩云", sans-serif;
+  font-weight: bolder;
+  text-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
   cursor: pointer;
-  box-shadow: 8px 5px 3px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.class-card:hover {
+  background-color: bisque;
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+  transform: translateY(-4px);
+}
+
+.class-name {
+  padding: 16px;
+  word-break: break-word;
+}
+
+/* 平板设备响应式 */
+@media screen and (max-width: 1024px) {
+  .classes-container {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  .class-card {
+    height: 180px;
+    font-size: 1.3rem;
+  }
+}
+
+/* 手机设备响应式 */
+@media screen and (max-width: 768px) {
+  .class-management-container {
+    padding: 0 12px 16px;
+  }
+
+  .classes-container {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .class-card {
+    height: 140px;
+    font-size: 1.2rem;
+    border-radius: 8px;
+  }
+
+  .action-bar {
+    margin-bottom: 20px;
+  }
+}
+
+/* 小屏手机响应式 */
+@media screen and (max-width: 480px) {
+  .class-card {
+    height: 120px;
+    font-size: 1.1rem;
+  }
+
+  .breadcrumb {
+    font-size: 14px;
+  }
 }
 </style>

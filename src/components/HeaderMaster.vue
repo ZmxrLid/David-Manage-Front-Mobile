@@ -1,8 +1,12 @@
 <template>
   <div style="font-size: 12px; line-height: 60px; display: flex">
-
     <div style="flex: 1;font-size: 26px;">
-      <span :class="collapseBtnClass" style="cursor: pointer" @click="collapse"></span>
+      <span
+        :class="collapseBtnClass"
+        style="cursor: pointer"
+        @click="collapse"
+        class="collapse-btn"
+      ></span>
     </div>
 
     <el-dropdown style="width: 80px; cursor: pointer">
@@ -26,9 +30,10 @@ export default {
   },
   data () {
     return {
-      paths: [
-      ],
+      paths: [],
       masterName: localStorage.getItem('masterName')
+        ? localStorage.getItem('masterName').replace(/"/g, '')
+        : ''
     }
   },
   methods: {
@@ -40,10 +45,19 @@ export default {
       this.$message.success('退出成功')
     }
   }
-
 }
 </script>
 
 <style scoped>
+/* 默认显示折叠按钮 */
+.collapse-btn {
+  display: inline-block;
+}
 
+/* 在手机端隐藏折叠按钮 */
+@media (max-width: 768px) {
+  .collapse-btn {
+    display: none;
+  }
+}
 </style>

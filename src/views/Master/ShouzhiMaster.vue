@@ -110,6 +110,10 @@
             </p>
           </div>
         </div>
+        <div class="section-title divider">收款</div>
+        <div class="remarks">本月总收款:
+          <span style="color: #67C23A;font-weight: bold">{{ monthColl }}</span>元
+        </div>
         <div class="section-title divider">备注</div>
         <div class="remarks">
           {{ ShouzhiData.shouzhiRemake || '无备注信息' }}
@@ -204,7 +208,8 @@ export default {
       ShouzhiData: {},
       masterId: localStorage.getItem("masterId"),
       month: this.getCurrentMonth(),
-      editDialogVisible: false
+      editDialogVisible: false,
+      monthColl: 0.00
     }
   },
   computed: {
@@ -241,6 +246,14 @@ export default {
         }
       }).then(res => {
         this.ShouzhiData = res.data;
+      })
+      this.request.get("/coll/zongmonth", {
+        params: {
+          masterId: this.masterId,
+          date: this.month
+        }
+      }).then(res => {
+        this.monthColl = res;
       })
     },
     flushed () {
